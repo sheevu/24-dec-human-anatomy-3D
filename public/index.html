@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Human Almanac 3D — Etkileşimli 3D İnsan Anatomisi Atlası</title>
+  <meta name="description" content="Tek koordinatlı 10 uyumlu 3D insan sistemi, 2.903 tıklanabilir yapı, tıklanabilir Latince bilgi pencereleri, 3D sınav/flashcard, klinik vakalar ve canlı diseksiyon araçları." />
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="apple-touch-icon" href="./app_icon.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Human Almanac 3D — Etkileşimli 3D İnsan Anatomisi Atlası" />
+  <meta property="og:description" content="10 uyumlu 3D insan sistemi, 2.903 yapı, tıklanabilir Latince görev pencereleri, 3D sınav ve klinik vakalar." />
+  <meta property="og:image" content="https://ahmetreis4666.github.io/human-almanac-3d/app_cover.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://ahmetreis4666.github.io/human-almanac-3d/app_cover.jpg" />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --bg-card: rgba(18, 25, 38, 0.88);
+      --bg-solid: #121826;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #2bf5a5;
+      --accent-soft: rgba(43, 245, 165, 0.14);
+      --artery: #ef4444;
+      --vein: #3b82f6;
+      --heart: #ec4899;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button { font-family: inherit; }
+
+    /* ── Header ─────────────────────────────────────────────────── */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 22px;
+      background: rgba(11, 15, 23, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.4px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 9px; object-fit: cover;
+      box-shadow: 0 0 14px rgba(43, 245, 165, 0.32);
+      border: 1px solid rgba(43, 245, 165, 0.35);
+    }
+    .cover-hero {
+      position: relative; border-radius: 20px; overflow: hidden;
+      margin-bottom: 36px; border: 1px solid var(--border);
+      min-height: 290px; display: flex; align-items: center;
+      background: #0a0f18;
+    }
+    .cover-hero img.cover-bg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: 70% 25%;
+    }
+    .cover-hero::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(95deg, rgba(10,15,24,0.95) 0%, rgba(10,15,24,0.82) 44%, rgba(10,15,24,0.18) 100%);
+    }
+    .cover-content {
+      position: relative; z-index: 2; padding: 34px 36px; max-width: 560px;
+    }
+    .cover-brand-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+    .cover-brand-row img {
+      width: 58px; height: 58px; border-radius: 15px;
+      border: 1.5px solid rgba(43,245,165,0.45);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    .cover-content h1 { font-size: 30px; line-height: 1.15; margin-bottom: 4px; }
+    .cover-content p { color: #cbd5e1; font-size: 14.5px; margin-bottom: 18px; }
+    .brand span { font-size: 15px; }
+    .brand small { display: block; font-size: 11px; color: var(--muted); font-weight: 500; font-style: italic; }
+    nav { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    nav a, nav button.nav-link {
+      color: var(--muted); font-size: 13px; font-weight: 600;
+      background: none; border: none; cursor: pointer;
+    }
+    nav a:hover, nav button.nav-link:hover { color: var(--text); text-decoration: none; }
+    .btn-gh {
+      background: var(--accent); color: #091119 !important;
+      padding: 7px 14px; border-radius: 10px; font-weight: 700; font-size: 13px;
+    }
+
+    /* ── Interactive 3D Stage ───────────────────────────────────── */
+    #atlas {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - 58px);
+      min-height: 620px;
+      background: radial-gradient(circle at 50% 42%, #182338 0%, #0b0f17 75%);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+    #container { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #pins-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+    canvas { display: block; width: 100% !important; height: 100% !important; }
+
+    .glass {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Left Panel: Layers + Search */
+    .panel-left {
+      position: absolute; top: 16px; left: 16px; z-index: 15;
+      width: 268px; max-height: calc(100% - 32px);
+      display: flex; flex-direction: column; gap: 10px;
+      padding: 14px; overflow-y: auto;
+    }
+    .panel-title {
+      font-size: 11px; font-weight: 800; letter-spacing: 0.9px;
+      color: var(--muted); text-transform: uppercase;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .search-box {
+      width: 100%; padding: 8px 11px; border-radius: 10px;
+      border: 1px solid var(--border); background: rgba(11, 15, 23, 0.72);
+      color: var(--text); font-size: 12.5px; outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); }
+    .search-results {
+      max-height: 185px; overflow-y: auto;
+      border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(10, 14, 22, 0.96);
+      display: none;
+    }
+    .search-item {
+      padding: 7px 10px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .search-item:hover { background: var(--accent-soft); }
+    .search-item b { display: block; color: var(--text); }
+    .search-item i { font-size: 10.5px; color: var(--accent); }
+    .search-info-btn {
+      flex-shrink: 0; border: 1px solid rgba(43,245,165,0.4); background: var(--accent-soft);
+      color: var(--accent); border-radius: 6px; padding: 2px 6px; font-size: 11px; cursor: pointer;
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      padding: 5px 9px; border-radius: 9px; font-size: 11.5px; font-weight: 600;
+      cursor: pointer; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04); color: var(--muted);
+      transition: all 0.15s ease; user-select: none;
+    }
+    .chip.active {
+      color: #fff; border-color: var(--chip-color, var(--accent));
+      background: color-mix(in srgb, var(--chip-color, var(--accent)) 28%, transparent);
+    }
+    .vessel-bar { display: flex; gap: 4px; margin-top: 2px; }
+    .vbtn {
+      flex: 1; text-align: center; padding: 5px 4px; font-size: 11px; font-weight: 700;
+      border-radius: 8px; border: 1px solid var(--border); cursor: pointer;
+      background: transparent; color: var(--muted);
+    }
+    .vbtn.active { background: var(--vcolor, var(--accent)); color: #fff; border-color: transparent; }
+
+    /* Right Panel: Dissection + Learning Tools */
+    .panel-right {
+      position: absolute; top: 16px; right: 16px; z-index: 15;
+      display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+      max-height: calc(100% - 32px); overflow-y: auto;
+    }
+    .toolbar { display: flex; flex-direction: column; gap: 5px; padding: 8px; }
+    .tbtn {
+      padding: 7px 10px; border-radius: 9px; border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.05); color: var(--text);
+      font-size: 11.5px; font-weight: 600; cursor: pointer; text-align: left;
+      white-space: nowrap; transition: all 0.15s ease;
+    }
+    .tbtn:hover { background: rgba(255, 255, 255, 0.13); }
+    .tbtn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .tbtn.highlight { border-color: rgba(43,245,165,0.4); background: rgba(43,245,165,0.1); color: #d1fae5; }
+    .tsep { height: 1px; background: var(--border); margin: 3px 2px; }
+
+    .planes-pop {
+      width: 225px; padding: 12px; display: none; flex-direction: column; gap: 8px;
+      font-size: 12px;
+    }
+    .planes-pop.open { display: flex; }
+    .plane-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .plane-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+    /* Loading, Active Case Banner, Quiz HUD, Live Card */
+    .loading-pill {
+      position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+      z-index: 20; padding: 8px 16px; font-size: 12px; font-weight: 600;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .spinner {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 2px solid rgba(43,245,165,0.25); border-top-color: var(--accent);
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .top-hud-banner {
+      position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+      z-index: 18; width: min(500px, calc(100% - 460px)); min-width: 280px;
+      padding: 12px 14px; display: none;
+    }
+    .top-hud-banner.open { display: block; }
+    .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .hud-close {
+      background: rgba(255,255,255,0.08); border: none; color: var(--text);
+      width: 24px; height: 24px; border-radius: 7px; cursor: pointer; font-weight: 700;
+    }
+    .hud-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .hud-chip {
+      padding: 3px 8px; border-radius: 7px; font-size: 11px; font-weight: 600;
+      border: 1px solid rgba(43,245,165,0.45); background: var(--accent-soft);
+      color: var(--text); cursor: pointer;
+    }
+    .hud-chip:hover { background: rgba(43,245,165,0.28); }
+
+    .live-card {
+      position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+      z-index: 16; min-width: 320px; max-width: 540px; width: calc(100% - 32px);
+      padding: 14px 16px; display: none;
+    }
+    .live-card.open { display: block; }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+    .badge {
+      font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+      background: var(--accent-soft); color: var(--accent);
+    }
+    .badge.artery { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+    .badge.vein { background: rgba(59, 130, 246, 0.22); color: #93c5fd; }
+    .badge.heart { background: rgba(236, 72, 153, 0.22); color: #f9a8d4; }
+    .live-card h3 { font-size: 17px; margin-bottom: 4px; cursor: pointer; }
+    .latin-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 10px; border-radius: 8px;
+      border: 1px solid rgba(43,245,165,0.42);
+      background: rgba(43,245,165,0.12);
+      color: var(--accent); font-style: italic; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; text-decoration: underline dotted rgba(43,245,165,0.7);
+      transition: background 0.15s;
+    }
+    .latin-btn:hover { background: rgba(43,245,165,0.24); }
+    .live-fn { font-size: 12px; color: #cbd5e1; margin-top: 8px; }
+    .live-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .btn-sm {
+      padding: 6px 11px; border-radius: 9px; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; border: 1px solid var(--border); background: rgba(255,255,255,0.06);
+      color: var(--text);
+    }
+    .btn-sm.primary { background: var(--accent); color: #081218; border-color: transparent; }
+    .btn-sm:hover { filter: brightness(1.1); }
+
+    /* ── Modals (Quick Info, Cases/Regions, Quiz, Glossary, Notes) ── */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(5, 9, 15, 0.65); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: min(680px, 100%); max-height: 88vh; overflow-y: auto;
+      background: #111826; border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 20px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+    }
+    .modal-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      margin-bottom: 12px;
+    }
+    .modal-head h3 { font-size: 20px; line-height: 1.25; }
+    .info-section {
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      border-radius: 13px; padding: 12px 14px; margin-bottom: 10px;
+    }
+    .info-section.accent {
+      background: rgba(43,245,165,0.08); border-color: rgba(43,245,165,0.35);
+    }
+    .info-section.clinical {
+      background: rgba(245,158,11,0.09); border-color: rgba(245,158,11,0.38);
+    }
+    .info-section h4 {
+      font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.7px;
+      color: var(--accent); margin-bottom: 5px;
+    }
+    .info-section.clinical h4 { color: #fbbf24; }
+    .info-section p { font-size: 13px; color: #e2e8f0; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .token-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .token-pill {
+      padding: 4px 9px; border-radius: 8px; font-size: 12px;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+      color: var(--text); cursor: pointer;
+    }
+    .token-pill i { color: var(--accent); font-weight: 700; margin-right: 4px; }
+    .note-area {
+      width: 100%; min-height: 68px; border-radius: 10px; padding: 9px 11px;
+      border: 1px solid var(--border); background: rgba(8,12,20,0.85);
+      color: var(--text); font-family: inherit; font-size: 12.5px; resize: vertical;
+    }
+    .modal-tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+    .mtab {
+      padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04); color: var(--muted); font-size: 12px;
+      font-weight: 700; cursor: pointer;
+    }
+    .mtab.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .region-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 9px; margin-bottom: 16px; }
+    .region-card {
+      padding: 11px; border-radius: 12px; cursor: pointer; text-align: left;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(43,245,165,0.3); color: var(--text);
+    }
+    .region-card:hover { background: var(--accent-soft); }
+    .region-card b { display: block; font-size: 13.5px; }
+    .region-card i { font-size: 11px; color: var(--accent); display: block; }
+    .region-card small { font-size: 11px; color: var(--muted); }
+    .case-item {
+      padding: 12px; border-radius: 13px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.035); margin-bottom: 9px; cursor: pointer;
+    }
+    .case-item:hover { border-color: var(--accent); background: rgba(43,245,165,0.06); }
+    .case-item h4 { font-size: 14px; margin-bottom: 2px; display: flex; justify-content: space-between; gap: 8px; }
+    .case-spec { font-size: 10.5px; padding: 2px 7px; border-radius: 6px; background: rgba(245,158,11,0.18); color: #fbbf24; }
+    .quiz-opt {
+      width: 100%; text-align: left; padding: 11px 13px; margin-bottom: 8px;
+      border-radius: 11px; border: 1px solid var(--border); background: rgba(255,255,255,0.04);
+      color: var(--text); font-size: 13.5px; font-weight: 600; cursor: pointer;
+    }
+    .quiz-opt:hover { border-color: var(--accent); }
+    .quiz-opt.correct { border-color: var(--accent); background: rgba(43,245,165,0.2); }
+    .quiz-opt.wrong { border-color: var(--artery); background: rgba(239,68,68,0.2); }
+    .flashcard {
+      min-height: 220px; padding: 24px; border-radius: 16px; cursor: pointer;
+      border: 1.5px solid rgba(43,245,165,0.45); background: rgba(15,23,36,0.92);
+      display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+    }
+    .flashcard.flipped { align-items: flex-start; text-align: left; }
+
+    /* ── Content Sections ───────────────────────────────────────── */
+    main { max-width: 1120px; margin: 0 auto; padding: 56px 24px 80px; }
+    section { margin-bottom: 64px; }
+    h2 { font-size: 26px; margin-bottom: 10px; }
+    .subtitle { color: var(--muted); margin-bottom: 24px; font-size: 15px; }
+
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px; margin-bottom: 42px;
+    }
+    .stat {
+      background: var(--bg-solid); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px;
+    }
+    .stat strong { display: block; font-size: 28px; color: var(--accent); }
+    .stat span { color: var(--muted); font-size: 13px; }
+
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--bg-solid); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px;
+    }
+    .card h3 { font-size: 16px; margin-bottom: 6px; color: var(--text); }
+    .card p { font-size: 13.5px; color: var(--muted); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; }
+    td i { color: var(--accent); }
+
+    pre {
+      background: #070a10; border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; overflow-x: auto; font-size: 13px; color: #e2e8f0;
+    }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 32px 24px;
+      text-align: center; color: var(--muted); font-size: 13px;
+    }
+
+    @media (max-width: 820px) {
+      .panel-left { width: 215px; padding: 10px; }
+      .tbtn { font-size: 10.5px; padding: 6px 8px; }
+      .two-col { grid-template-columns: 1fr; }
+      .top-hud-banner { width: calc(100% - 32px); }
+    }
+  </style>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<script>if(!new URLSearchParams(location.search).has('atlas'))document.body.classList.add('lab')</script>
+<link rel="stylesheet" href="lab.css">
+
+<header>
+ <a class="wordmark" href="#atlas"><svg viewBox="0 0 40 44" width="37" height="42" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M20 2 37 12V32L20 42 3 32V12Z"/><circle cx="20" cy="12" r="3" fill="var(--accent)" stroke="none"/><path d="M8 15Q20 22 32 15M20 18V24M14 33L20 23 26 33" stroke-width="3" stroke-linecap="round"/></svg>Human Almanac <b>3D</b></a>
+ <a class="labLink" href="./">Lab explorer</a>
+ <div class="finder"><i data-icon="search"></i><input id="search-input" type="search" class="search-box" placeholder="Search anatomy..." aria-label="Search anatomy"><kbd>/</kbd><div id="search-results" class="search-results"></div></div>
+ <div class="actions"><details><summary><i data-icon="graduation-cap"></i><span>Study</span><i data-icon="chevron-down"></i></summary><div class="menu glass">
+ <button id="nav-quiz">Quiz &amp; flashcards</button><button id="nav-cases">Regions &amp; cases</button><button id="nav-glossary">Latin glossary</button>
+ <a href="https://github.com/Ahmetreis4666/human-almanac-3d">GitHub ↗</a></div></details>
+ <button id="nav-notes" title="Bookmarks & notes" data-icon="bookmark"></button>
+ <button id="help" title="Viewer guide" data-icon="circle-help"></button></div>
+</header>
+<dialog id="guide" class="glass"><button data-icon="x" onclick="this.closest('dialog').close()" title="Close"></button><h3>Viewer guide</h3>
+<p>Drag to rotate, scroll or pinch to zoom, and right-drag or use two fingers to pan. Select a structure to inspect it. The right toolbar lets you hide, isolate, fade or pin your selection.</p>
+<p>Use the eye to toggle a system. Select its name to adjust opacity. Separate two or more visible systems for comparison. Press Esc to exit immersive mode.</p>
+<p>Search in English, Turkish or Latin. Original study content is in Turkish and Latin. Educational use only.</p>
+<label>Render resolution <select id="quality"><option disabled selected>Automatic</option><option value=".75">Performance</option><option value="1">Balanced</option><option value="1.6">High</option></select></label></dialog>
+  <!-- ── INTERACTIVE 3D STAGE ── -->
+  <div id="atlas">
+    <div id="container"><div id="pins-layer"></div></div>
+
+    <div id="loading" class="glass loading-pill">
+      <div class="spinner"></div>
+      <span id="loading-text">Loading anatomy…</span>
+    </div>
+
+    <!-- Active Clinical Case HUD -->
+    <div id="case-banner" class="glass top-hud-banner">
+      <div class="hud-row">
+        <div>
+          <span class="case-spec" id="case-spec"></span>
+          <strong id="case-title" style="margin-left:6px;font-size:13.5px;"></strong>
+        </div>
+        <button class="hud-close" id="case-close" title="Klinik Vakayı Kapat">×</button>
+      </div>
+      <p id="case-mech" style="font-size:11.5px;color:#cbd5e1;margin-top:5px;"></p>
+      <div id="case-meshes" class="hud-chips"></div>
+    </div>
+
+    <!-- Active 3D Pinpoint Quiz HUD -->
+    <div id="quiz-hud" class="glass top-hud-banner">
+      <div class="hud-row">
+        <span class="badge" id="qhud-score">3D Modelde Bul • Skor: 0/0</span>
+        <button class="hud-close" id="qhud-close" title="Sınavdan Çık">×</button>
+      </div>
+      <div style="margin-top:6px;">
+        <strong id="qhud-tr" style="font-size:16px;"></strong>
+        <div id="qhud-la" style="font-style:italic;color:var(--accent);font-size:12px;"></div>
+        <div id="qhud-hint" style="display:none;font-size:11.5px;color:#fde68a;margin-top:4px;"></div>
+        <div id="qhud-fb" style="font-size:12px;font-weight:700;margin-top:5px;"></div>
+      </div>
+      <div class="live-actions" style="margin-top:8px;">
+        <button class="btn-sm" id="qhud-hint-btn">İpucu</button>
+        <button class="btn-sm" id="qhud-reveal-btn">3D’de Göster</button>
+        <button class="btn-sm primary" id="qhud-next-btn">Sonraki Soru</button>
+      </div>
+    </div>
+
+    <aside class="glass panel-left">
+
+      <div class="heading"><i data-icon="layers"></i>Body systems<button id="collapse" title="Collapse systems" data-icon="panel-left-close"></button></div>
+      <div id="layer-chips" class="chips"></div>
+      <div class="adjust">
+        <div class="row"><span id="which">Muscular opacity</span><span id="skin-op-val">100%</span></div>
+        <input aria-label="System opacity" id="skin-slider" type="range" min=".05" max="1" step=".01" value="1">
+        <label id="fascia"><input type="checkbox"> Show fascia</label>
+        <div class="vessel-bar" hidden><button class="vbtn active" data-v="all">All</button><button class="vbtn" data-v="arteries">Arteries</button><button class="vbtn" data-v="veins">Veins</button><button class="vbtn" data-v="heart">Heart</button></div>
+      </div>
+    </aside>
+    <button class="glass" id="expand" data-icon="layers" title="Show body systems"></button>
+    <div class="statsline"><i></i><span id="term-count">2,903</span> structures</div>
+    <div class="glass dock">
+     <button id="rotate" title="Auto-rotate" data-icon="rotate-3d"></button><button hidden id="speed" title="Rotation speed">1×</button>
+     <div class="divider"></div><button id="minus" title="Zoom out" data-icon="minus"></button><button id="plus" title="Zoom in" data-icon="plus"></button>
+     <div class="divider"></div><button id="home" title="Reset view" data-icon="rotate-ccw"></button><button id="immersive" title="Immersive mode" data-icon="maximize"></button>
+    </div>
+    <div class="view glass"><i data-icon="box"></i><select id="view" aria-label="Camera view"><option>Torso</option><option>Full body</option><option>Front</option><option>Left</option><option>Right</option><option>Top</option><option>Back</option></select></div>
+    <div class="hints"><i data-icon="mouse"></i> Drag to rotate <span>·</span> Scroll to zoom</div>
+    <aside class="panel-right">
+      <div class="glass toolbar">
+        <button class="tbtn highlight" id="btn-cases">Bölgeler &amp; Klinik Vakalar</button>
+        <button class="tbtn highlight" id="btn-quiz">3D Sınav &amp; Flashcard</button>
+        <button class="tbtn highlight" id="btn-glossary">Latince Sözlük</button>
+        <button class="tbtn highlight" id="btn-notes">Notlar &amp; Yer İmleri</button>
+        <button class="tbtn" id="separate">Separate systems</button><div class="tsep"></div>
+        <button class="tbtn active" id="btn-autolabels">Oto Etiketler</button>
+        <button class="tbtn" id="btn-hide">Gizle (Diseksiyon)</button>
+        <button class="tbtn" id="btn-isolate">İzole Et</button>
+        <button class="tbtn" id="btn-fade">Komşuluğu Gör</button>
+        <button class="tbtn" id="btn-pin">3D Pin Ekle</button>
+        <button class="tbtn" id="btn-planes">Anatomik Düzlemler</button>
+        <button class="tbtn" id="btn-undo">Geri Al</button>
+        <button class="tbtn" id="btn-restore">Tümünü Göster</button>
+        <button class="tbtn" id="btn-reset">Kamerayı Sıfırla</button>
+      </div>
+
+      <div id="planes-pop" class="glass planes-pop">
+        <div class="panel-title"><span>Section planes</span></div>
+        <div class="plane-row"><label><input type="checkbox" data-plane="sagittal" /> Sagittal (Planum sagittale)</label></div>
+        <div class="plane-row"><label><input type="checkbox" data-plane="coronal" /> Coronal (Planum coronale)</label></div>
+        <div class="plane-row"><label><input type="checkbox" data-plane="transverse" /> Transvers (Planum transversum)</label></div>
+        <div class="plane-row" style="margin-top:4px;">
+          <label><input type="checkbox" id="plane-clip" /> Clip model</label>
+        </div>
+        <input id="plane-offset" type="range" min="-1" max="1" step="0.02" value="0" />
+      </div>
+    </aside>
+
+    <div id="live-card" class="glass live-card">
+      <div class="hud-row" style="align-items:flex-start;">
+        <div>
+          <div class="badges" id="live-badges"></div>
+          <h3 id="live-tr" title="Özellik ve görev penceresini açmak için tıkla"></h3>
+          <button type="button" class="latin-btn" id="live-la" title="Ne işe yaradığını ve özelliklerini gör"></button>
+        </div>
+        <button class="hud-close" id="live-close" title="Seçimi Kapat">×</button>
+      </div>
+      <p class="live-fn" id="live-fn"></p>
+      <div class="live-actions">
+        <button class="btn-sm primary" id="live-info-btn">Study details</button>
+        <button class="btn-sm" id="live-focus-btn">Focus</button>
+        <button class="btn-sm" id="live-bm-btn">Bookmark</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL 1: QUICK INFO / FUNCTION & LATIN ETYMOLOGY WINDOW ── -->
+  <div id="info-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <div class="badges" id="im-badges"></div>
+          <h3 id="im-tr"></h3>
+          <div id="im-la" style="font-style:italic;color:var(--accent);font-size:14px;font-weight:600;margin-top:2px;"></div>
+        </div>
+        <button class="hud-close" data-close="info-modal">×</button>
+      </div>
+      <div class="live-actions" style="margin:0 0 12px 0;">
+        <button class="btn-sm primary" id="im-focus">Focus</button>
+        <button class="btn-sm" id="im-isolate">3D İzole Et</button>
+        <button class="btn-sm" id="im-bm">Yer İmine Kaydet</button>
+        <button class="btn-sm" id="im-glossary">Latince Sözlük</button>
+      </div>
+      <div class="info-section accent">
+        <h4>Ne İşe Yarar? (Fizyolojik Görev)</h4>
+        <p id="im-fn"></p>
+      </div>
+      <div class="info-section">
+        <h4>Anatomik Tanım ve Konum</h4>
+        <p id="im-summary"></p>
+      </div>
+      <div class="info-section" id="im-tokens-wrap" style="display:none;">
+        <h4>Latince Terim Çözümleyici (Kelimeye Tıkla → Sözlük)</h4>
+        <div class="token-list" id="im-tokens"></div>
+      </div>
+      <div class="two-col">
+        <div class="info-section">
+          <h4 id="im-origin-lbl">Köken</h4>
+          <p id="im-origin"></p>
+        </div>
+        <div class="info-section">
+          <h4 id="im-ins-lbl">Tutunma / Dallar</h4>
+          <p id="im-ins"></p>
+        </div>
+      </div>
+      <div class="info-section">
+        <h4>Kanlanma, İnnervasyon ve Komşuluk</h4>
+        <p id="im-vasc"></p>
+      </div>
+      <div class="info-section clinical">
+        <h4>Klinik Önemi &amp; Sınav İpuçları</h4>
+        <p id="im-clinical"></p>
+      </div>
+      <div class="info-section">
+        <div class="hud-row" style="margin-bottom:6px;">
+          <h4 style="margin:0;">Kişisel Çalışma Notum (Tarayıcıda Saklanır)</h4>
+          <span id="im-note-saved" style="font-size:11px;color:var(--accent);display:none;">Kaydedildi ✓</span>
+        </div>
+        <textarea id="im-note" class="note-area" placeholder="Örn: Sınavda dal sırası ve komşuluk ilişkisi çıkabilir..."></textarea>
+        <div style="text-align:right;margin-top:6px;">
+          <button class="btn-sm primary" id="im-save-note">Notu Kaydet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL 2: REGIONAL PRESETS & CLINICAL CASES ── -->
+  <div id="cases-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h3>Bölgesel Odak &amp; Klinik Vakalar</h3>
+          <small style="color:var(--muted);">Tek tıkla bölgeye odaklanın veya klinik vakayı 3D sahnede inceleyin.</small>
+        </div>
+        <button class="hud-close" data-close="cases-modal">×</button>
+      </div>
+      <div class="panel-title" style="margin-bottom:8px;"><span>6 Bölgesel Odak Ön Ayarı</span></div>
+      <div id="regions-grid" class="region-grid"></div>
+      <div class="panel-title" style="margin-bottom:8px;"><span>10 Klinik Vaka Senaryosu</span></div>
+      <div id="cases-list"></div>
+    </div>
+  </div>
+
+  <!-- ── MODAL 3: QUIZ & FLASHCARDS ── -->
+  <div id="quiz-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h3>3D Anatomi Sınavı &amp; Flashcard</h3>
+          <small id="qz-stats-bar" style="color:var(--accent);"></small>
+        </div>
+        <button class="hud-close" data-close="quiz-modal">×</button>
+      </div>
+      <div class="modal-tabs">
+        <button class="mtab active" data-qtab="pinpoint">3D Modelde Bul</button>
+        <button class="mtab" data-qtab="mcq">TA2 Çoktan Seçmeli</button>
+        <button class="mtab" data-qtab="flash">Flashcard (Tekrar)</button>
+      </div>
+      <div id="qtab-pinpoint">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">
+          Bir sistem seçip <b>3D Modelde Bul</b> sınavını başlatın. Sınav sırasında kopya olmaması için otomatik etiketler ve hover ipuçları kapatılır; modeli döndürüp sorulan yapıya tıklayın!
+        </p>
+        <div class="region-grid">
+          <button class="region-card" data-start-pinpoint="skeletal"><b>İskelet Sistemi</b><i>Systema skeletale</i><small>18 temel kemik hedefi</small></button>
+          <button class="region-card" data-start-pinpoint="cardiovascular"><b>Damarlar &amp; Kalp</b><i>Systema cardiovasculare</i><small>19 ana atardamar/toplardamar</small></button>
+          <button class="region-card" data-start-pinpoint="muscular"><b>Kas Sistemi</b><i>Systema musculare</i><small>Ana iskelet kas grupları</small></button>
+          <button class="region-card" data-start-pinpoint="all"><b>Karışık Tam Atlas</b><i>Tüm Sistemler</i><small>52 yapı karışık sınav</small></button>
+        </div>
+      </div>
+      <div id="qtab-mcq" style="display:none;"></div>
+      <div id="qtab-flash" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- ── MODAL 4: LATIN ANATOMY GLOSSARY ── -->
+  <div id="glossary-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h3>Latince Anatomi Sözlüğü</h3>
+          <small style="color:var(--muted);">Terminologia Anatomica (TA2) kök, yön, hareket ve kısaltma rehberi</small>
+        </div>
+        <button class="hud-close" data-close="glossary-modal">×</button>
+      </div>
+      <input id="gl-search" class="search-box" type="search" placeholder="Örn: flexor, anterior, arteria, medialis, fossa..." style="margin-bottom:10px;" />
+      <div class="modal-tabs" id="gl-cats"></div>
+      <div id="gl-list"></div>
+    </div>
+  </div>
+
+  <!-- ── MODAL 5: BOOKMARKS, PERSONAL NOTES & PROGRESS ── -->
+  <div id="notes-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h3>Notlarım, Yer İmleri &amp; İstatistikler</h3>
+          <small style="color:var(--muted);">Tarayıcınızda yerel olarak saklanır.</small>
+        </div>
+        <button class="hud-close" data-close="notes-modal">×</button>
+      </div>
+      <div id="notes-stats" class="stats" style="margin-bottom:16px;"></div>
+      <div class="panel-title" style="margin-bottom:6px;"><span>Yer İmli 3D Yapılar</span></div>
+      <div id="bm-list" style="margin-bottom:16px;"></div>
+      <div class="panel-title" style="margin-bottom:6px;"><span>Kişisel Ders Notlarım</span></div>
+      <div id="saved-notes-list"></div>
+    </div>
+  </div>
+
+  <!-- ── PROJECT SHOWCASE ── -->
+  <main>
+    <div class="cover-hero">
+      <img class="cover-bg" src="./app_cover.jpg" alt="Human Almanac 3D Cover" />
+      <div class="cover-content">
+        <div class="cover-brand-row">
+          <img src="./app_icon.png" alt="Human Almanac 3D Logo" />
+          <div>
+            <h1>Human Almanac 3D</h1>
+            <small style="color:var(--accent);font-style:italic;font-size:12.5px;">Etkileşimli 3D İnsan Anatomisi Atlası &amp; Eğitim Platformu</small>
+          </div>
+        </div>
+        <p>Tek koordinatlı 10 anatomik sistem, 2.903 tıklanabilir 3D yapı, tıklanabilir Latince görev pencereleri, 3D sınav/flashcard ve 10 klinik vaka senaryosu.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a class="btn-gh" href="#atlas">Canlı 3D Sahnede İncele ↑</a>
+          <a class="btn-sm" style="display:inline-flex;align-items:center;" href="https://github.com/Ahmetreis4666/human-almanac-3d" target="_blank" rel="noopener">GitHub Kaynak Kodu</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><strong>10</strong><span>Tek koordinatlı uyumlu sistem</span></div>
+      <div class="stat"><strong>2.903</strong><span>Tıklanabilir 3D anatomik yapı</span></div>
+      <div class="stat"><strong>673</strong><span>%100 TA2 Latince + Türkçe damar</span></div>
+      <div class="stat"><strong>60 FPS</strong><span>On-demand WebGL + Oto Etiketler</span></div>
+    </div>
+
+    <section id="features">
+      <h2>Anatomi Dersleri, Sınav ve Diseksiyon İçin Tasarlandı</h2>
+      <p class="subtitle">Flutter (Windows/Android/iOS) ve Web tarayıcılarında aynı 3D Z-Anatomy altyapısıyla çalışan etkileşimli tıp atlası.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>Tıklanabilir Latince Bilgi Penceresi</h3>
+          <p>3D üzerindeki herhangi bir etikete veya alt karttaki Latince isme tıklayın; kameradan kopmadan yapının ne işe yaradığını, Latince kelime köklerini, damar-sinir beslenmesini ve klinik ipuçlarını anında görün.</p>
+        </div>
+        <div class="card">
+          <h3>3D Modelde Bul &amp; Flashcard Sınavı</h3>
+          <p>Oto etiketler kapalıyken 3D model üzerinde sorulan kemik, kas veya damarı bulun; TA2 çoktan seçmeli test ve aralıklı tekrar flashcardlarıyla sınavlara hazırlanın.</p>
+        </div>
+        <div class="card">
+          <h3>Bölgesel Odak &amp; 10 Klinik Vaka</h3>
+          <p>Aort diseksiyonu, karpal tünel, rotator manşet, siyatik veya ÖÇB yırtığı gibi klinik vakaları tek tıkla 3D sahnede çevre dokular soluklaştırılmış halde inceleyin.</p>
+        </div>
+        <div class="card">
+          <h3>%100 TA2 Damar Terminolojisi</h3>
+          <p>673 tam vücut atardamarı ve toplardamarı (Arteria/Vena) eksiksiz Latince ve Türkçe eşleştirmesi + Arter/Ven/Kalp hızlı filtresi ile sunulur.</p>
+        </div>
+        <div class="card">
+          <h3>Gerçek Zamanlı 3D Diseksiyon</h3>
+          <p>Yapıları gizleyin, izole edin, komşuluk görmek için çevre dokuları %10 X-Ray opaklığa indirin, 3D pin sabitleyin ve Sagittal/Coronal/Transvers kesit alın.</p>
+        </div>
+        <div class="card">
+          <h3>Sıfır CC BY-NC Lisans Riski</h3>
+          <p>Kaynak kod MIT, 3D modeller Z-Anatomy (CC BY-SA 4.0) ve BodyParts3D (CC BY-SA 2.1 JP) lisanslıdır; tüm ticari olmayan öğeler çıkarılmıştır.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="systems">
+      <h2>10 Uyumlu Anatomik Sistem</h2>
+      <p class="subtitle">Tüm `.glb` dosyaları harici `.bin` bağımlılığı olmadan self-contained binary glTF 2.0 formatındadır.</p>
+      <div class="card" style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr><th>Sistem</th><th>Terminologia Anatomica</th><th>Dosya</th><th>3D Yapı</th><th>Boyut</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>İskelet Sistemi</td><td><i>Systema skeletale</i></td><td><code>skeletal.glb</code></td><td>277</td><td>5.04 MB</td></tr>
+            <tr><td>Eklemler ve Bağlar</td><td><i>Systema articulare</i></td><td><code>joints.glb</code></td><td>413</td><td>3.49 MB</td></tr>
+            <tr><td>Kas Sistemi</td><td><i>Systema musculare</i></td><td><code>muscular.glb</code></td><td>683</td><td>7.73 MB</td></tr>
+            <tr><td>Kardiyovasküler Sistem</td><td><i>Systema cardiovasculare</i></td><td><code>cardiovascular.glb</code></td><td><b>673</b></td><td>7.47 MB</td></tr>
+            <tr><td>Lenfatik ve İmmün Sistem</td><td><i>Systema lymphoideum</i></td><td><code>lymphatic.glb</code></td><td>163</td><td>1.45 MB</td></tr>
+            <tr><td>Sinir Sistemi ve Duyu Organları</td><td><i>Systema nervosum</i></td><td><code>nervous.glb</code></td><td>576</td><td>7.62 MB</td></tr>
+            <tr><td>Solunum Sistemi</td><td><i>Systema respiratorium</i></td><td><code>respiratory.glb</code></td><td>40</td><td>1.72 MB</td></tr>
+            <tr><td>Sindirim Sistemi</td><td><i>Systema digestorium</i></td><td><code>digestive.glb</code></td><td>46</td><td>2.51 MB</td></tr>
+            <tr><td>Üriner ve Üreme Sistemi</td><td><i>Systema urogenitale</i></td><td><code>urogenital.glb</code></td><td>31</td><td>0.43 MB</td></tr>
+            <tr><td>Örtü (Deri) Sistemi (X-Ray)</td><td><i>Integumentum commune</i></td><td><code>integumentary.glb</code></td><td>1</td><td>4.67 MB</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2>Flutter Uygulamasını Yerelde Çalıştırma</h2>
+      <p class="subtitle">Windows (Edge WebView2), Android ve iOS üzerinde tek kod tabanıyla çalışır.</p>
+      <pre>git clone https://github.com/Ahmetreis4666/human-almanac-3d.git
+cd human-almanac-3d
+flutter pub get
+flutter run -d windows   # veya Android / iOS için: flutter run</pre>
+    </section>
+
+    <section id="license">
+      <h2>Lisans ve Atıflar (Çift Lisans)</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Kaynak Kod — MIT Lisansı</h3>
+          <p>Flutter/Dart uygulama kodu, Three.js diseksiyon motoru, araç betikleri ve bu web sayfası <a href="https://github.com/Ahmetreis4666/human-almanac-3d/blob/main/LICENSE" target="_blank" rel="noopener">MIT Lisansı</a> altında açık kaynaktır.</p>
+        </div>
+        <div class="card">
+          <h3>3D Modeller — CC BY-SA 4.0 &amp; 2.1 JP</h3>
+          <p>3D modeller <b>Z-Anatomy</b> (CC BY-SA 4.0) ve <b>BodyParts3D / DBCLS</b> (CC BY-SA 2.1 Japan) kaynaklıdır. Tüm CC BY-NC öğeleri çıkarılmıştır. Detaylar: <a href="https://github.com/Ahmetreis4666/human-almanac-3d/blob/main/LICENSE-MODELS.md" target="_blank" rel="noopener">LICENSE-MODELS.md</a> ve <a href="https://github.com/Ahmetreis4666/human-almanac-3d/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">THIRD_PARTY_NOTICES.md</a>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Human Almanac 3D • <a href="https://github.com/Ahmetreis4666/human-almanac-3d" target="_blank" rel="noopener">github.com/Ahmetreis4666/human-almanac-3d</a> • Eğitim amaçlıdır, tıbbi tanı yerine geçmez.
+  </footer>
+
+  <!-- ── LIVE 3D RUNTIME & EDUCATION SUITE BOOTSTRAP ── -->
+  <script src="icons.js"></script><script src="studio.js"></script>
+  <script src="lab-icons.js"></script><script src="lab.js"></script><script src="reports.js"></script><script src="explore.js"></script><script src="atlas-organs.js"></script>
+  <script>
+    (async function bootstrapLiveAtlas() {
+      let assetBase = './assets';
+      try {
+        const probe = await fetch('./assets/viewer/three.min.js', { method: 'HEAD' });
+        if (!probe.ok) assetBase = '../assets';
+      } catch (_) {
+        assetBase = '../assets';
+      }
+
+      // 1. Load 2,903 terms + curated study notes / Latin glossary / cases / quiz bank
+      const [termsRes, studyRes] = await Promise.all([
+        fetch('./terms.json').catch(() => null),
+        fetch('./study_data.json').catch(() => null),
+      ]);
+      window.__TERMS__ = (termsRes && termsRes.ok) ? await termsRes.json() : {};
+      const STUDY = (studyRes && studyRes.ok) ? await studyRes.json() : {
+        curatedNotes: {}, glossaryEntries: [], latinTokens: {}, regions: [], clinicalCases: [], quizBank: []
+      };
+      const termKeys = Object.keys(window.__TERMS__);
+      document.getElementById('term-count').textContent = termKeys.length.toLocaleString('en-US');
+
+      // LocalStorage study progress (notes, bookmarks, quiz stats, mastered flashcards)
+      const STORAGE_KEY = 'human_almanac_3d_study_v1';
+      let store = { notes: {}, bookmarks: [], studied: [], mastered: [], totalQuiz: 0, correctQuiz: 0, streak: 0, bestStreak: 0 };
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (saved && typeof saved === 'object') store = Object.assign(store, saved);
+      } catch (_) {}
+      function persistStore() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (_) {}
+      }
+
+      const SYS_NAMES = {
+        skeletal: ['İskelet Sistemi', 'Systema skeletale'],
+        joints: ['Eklemler ve Bağlar', 'Systema articulare'],
+        muscular: ['Kas Sistemi', 'Systema musculare'],
+        cardiovascular: ['Kardiyovasküler Sistem', 'Systema cardiovasculare'],
+        lymphatic: ['Lenfatik ve İmmün Sistem', 'Systema lymphoideum'],
+        nervous: ['Sinir Sistemi', 'Systema nervosum'],
+        respiratory: ['Solunum Sistemi', 'Systema respiratorium'],
+        digestive: ['Sindirim Sistemi', 'Systema digestorium'],
+        urogenital: ['Üriner ve Üreme Sistemi', 'Systema urogenitale'],
+        integumentary: ['Örtü (Deri) Sistemi', 'Integumentum commune'],
+      };
+
+      function esc(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function normKey(s) {
+        return String(s || '')
+          .replace(/\.([lr])$/i, (m, side) => side.toLowerCase() === 'l' ? ' left' : ' right')
+          .replace(/[_\-]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .toLowerCase();
+      }
+      function resolveTerm(rawKey) {
+        const n = normKey(rawKey);
+        if (window.__TERMS__[n]) return { key: n, ...window.__TERMS__[n] };
+        const stripped = n.replace(/\b(left|right)\b/g, '').replace(/\s+/g, ' ').trim();
+        for (const k of termKeys) {
+          if (k === stripped || k.endsWith(' ' + stripped)) return { key: k, ...window.__TERMS__[k] };
+        }
+        return { key: n, tr: rawKey, la: rawKey, system: 'skeletal' };
+      }
+
+      function detectRegion(norm) {
+        if (/(cerebr|carotid|jugular|facial|temporal|occipital|maxill|mandib|cranial|frontal|parietal|cervical)/.test(norm)) return 'Baş ve Boyun';
+        if (/(brachial|axillar|subclavi|radial|ulnar|carpal|humer|scapul|clavic|deltoid|pectoral|biceps|triceps)/.test(norm)) return 'Üst Ekstremite';
+        if (/(femor|poplite|tibial|fibular|saphen|patell|glute|gastrocnem|soleus|cruciate|tarsal)/.test(norm)) return 'Alt Ekstremite';
+        if (/(thorac|intercostal|pulmon|bronch|coronar|cardiac|aortic arch|stern|costa|lung|heart)/.test(norm)) return 'Toraks (Göğüs)';
+        if (/(pelvi|iliac|sacr|coccy|ischia|pubic|bladder|prostat|uter)/.test(norm)) return 'Pelvis ve Perine';
+        if (/(abdom|celiac|mesenter|hepat|gastric|splen|renal|kidney|pancrea|colon|stomach|portal|lumbar)/.test(norm)) return 'Abdomen (Karın)';
+        return 'Gövde';
+      }
+
+      function buildStudyNote(meshName, nameTr, nameLatin, systemId, vesselKind) {
+        const n = normKey(meshName);
+        const base = n.replace(/^(left|right)\s+/, '');
+        if (STUDY.curatedNotes[n]) return STUDY.curatedNotes[n];
+        if (STUDY.curatedNotes[base]) return STUDY.curatedNotes[base];
+        for (const k of Object.keys(STUDY.curatedNotes)) {
+          if (base.includes(k) || k.includes(base)) return STUDY.curatedNotes[k];
+        }
+        const region = detectRegion(n);
+        const sideText = n.startsWith('left ') ? 'Sol tarafta yer alır.' : n.startsWith('right ') ? 'Sağ tarafta yer alır.' : '';
+        if (systemId === 'cardiovascular') {
+          if (vesselKind === 'vein' || /\b(vein|vena|sinus|saphen|jugular|portal)\b/.test(n)) {
+            return {
+              summary: `${nameTr} (${nameLatin}), ${region} bölgesinden oksijence fakir venöz kanı toplayıp kalbe geri taşıyan toplardamardır. ${sideText}`,
+              fn: 'Doku kılcallarından dönen venöz kanı tek yönlü kapakçıkların desteğiyle sağ kalbe iletir.',
+              originLabel: 'Damar Tipi & Bölge', origin: `Toplardamar (Vena) — ${region}`,
+              insertionLabel: 'Venöz Drenaj', insertion: 'Büyük toplardamarlar (Vena cava superior / inferior) aracılığıyla sağ atriyuma açılır.',
+              vascNerve: 'İnce duvarlı tunica media; venöz kapakçıklar yerçekimine karşı geri kaçışı engeller.',
+              clinical: 'Venöz yetmezlik, varis ve derin ven trombozu (DVT) açısından Doppler USG ile değerlendirilir.',
+              vesselKind: 'vein',
+            };
+          }
+          return {
+            summary: `${nameTr} (${nameLatin}), ${region} bölgesine oksijenden zengin arteriyel kan taşıyan atardamardır. ${sideText}`,
+            fn: 'Hedef organ, kas ve kemik dokularının oksijen ve besin ihtiyacını yüksek basınçla karşılar.',
+            originLabel: 'Damar Tipi & Bölge', origin: `Atardamar (Arteria) — ${region}`,
+            insertionLabel: 'Arteriyel Dağılım', insertion: `Aort ağacından ayrılıp ${region} dokularına ve kollateral ağlara dağılır.`,
+            vascNerve: 'Kalın düz kaslı tunica media tabakası ve otonom vazomotor innervasyon.',
+            clinical: 'Arteriyel darlık veya yaralanmalar hedef dokuda iskemiye yol açar; komşu sinir/ven paketiyle birlikte öğrenilmelidir.',
+            vesselKind: 'artery',
+          };
+        }
+        const sysInfo = SYS_NAMES[systemId] || ['Anatomi Sistemi', 'Systema anatomicum'];
+        const fnMap = {
+          skeletal: 'Mekanik destek, iç organların korunması, kaslara tutunma yüzeyi ve mineral (Ca²⁺/PO₄³⁻) deposu.',
+          joints: 'Eklem yüzeylerini bir arada tutar, aşırı hareketleri sınırlar ve yük dağılımını dengeler.',
+          muscular: 'Aktif kasılma ile komşu eklemlerde hareket oluşturur ve eklem stabilizasyonu sağlar.',
+          nervous: 'Merkezi sinir sistemi ile hedef organ, kas ve deri arasında elektriksel sinyal iletimi sağlar.',
+          lymphatic: 'Doku sıvısını süzer, patojenlere karşı bağışıklık yanıtı başlatır ve lenfi venöz dolaşıma döndürür.',
+          respiratory: 'Solunum gazlarının (O₂ / CO₂) iletimini ve alveoler gaz değişimini destekler.',
+          digestive: 'Besinlerin mekanik/kimyasal sindirimi, emilimi veya sindirim salgılarının üretimine katılır.',
+          urogenital: 'Kanın süzülmesi, sıvı-elektrolit dengesi veya üreme fizyolojisinde görev alır.',
+        };
+        return {
+          summary: `${nameTr} (${nameLatin}), ${sysInfo[0]} (${sysInfo[1]}) içinde ${region} yerleşimli anatomik yapıdır. ${sideText}`,
+          fn: fnMap[systemId] || 'Bağlı olduğu organ sisteminin fizyolojik homeostazına doğrudan katkı sağlar.',
+          originLabel: 'Sistem & Bölge', origin: `${sysInfo[0]} — ${region}`,
+          insertionLabel: 'Anatomik İlişki', insertion: 'Komşu kemik, bağ, damar ve sinir yapılarıyla topografik ilişki içindedir.',
+          vascNerve: 'Bölgesel arteriyel dallar, venöz drenaj ve somatik/otonom innervasyon.',
+          clinical: 'Anatomi dersleri ve klinik muayenede çevre komşuluklarıyla birlikte değerlendirilir.',
+          vesselKind: 'none',
+        };
+      }
+
+      function analyzeLatin(latinName) {
+        const cleaned = String(latinName || '').replace(/[\(\)\[\],;:/\-]/g, ' ').trim();
+        if (!cleaned) return [];
+        const seen = new Set();
+        const out = [];
+        for (const raw of cleaned.split(/\s+/)) {
+          const k = raw.replace(/\./g, '').toLowerCase();
+          if (!k || seen.has(k)) continue;
+          const hit = STUDY.latinTokens[k];
+          if (hit) {
+            seen.add(k);
+            out.push({ token: raw, meaning: hit[0], cat: hit[1] });
+          }
+        }
+        return out;
+      }
+
+      function openModal(id) { document.getElementById(id).classList.add('open'); }
+      function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.onclick = () => closeModal(btn.dataset.close);
+      });
+      document.querySelectorAll('.modal-backdrop').forEach(bg => {
+        bg.addEventListener('click', (e) => { if (e.target === bg) bg.classList.remove('open'); });
+      });
+
+      // Track current selection for Live Card & Quick Info Modal
+      let currentPart = null;
+      let fadeActive = false;
+      let pinpointQuiz = null; // { target, pool, score, attempts, answered }
+
+      const loadingEl = document.getElementById('loading');
+      const loadingTxt = document.getElementById('loading-text');
+      const liveCard = document.getElementById('live-card');
+      const liveBadges = document.getElementById('live-badges');
+      const liveTr = document.getElementById('live-tr');
+      const liveLa = document.getElementById('live-la');
+      const liveFn = document.getElementById('live-fn');
+      const liveBmBtn = document.getElementById('live-bm-btn');
+
+      function isBookmarked(key) {
+        const n = normKey(key);
+        return store.bookmarks.some(b => b.key === n);
+      }
+      function toggleBookmark(part) {
+        if (!part) return;
+        const n = normKey(part.meshName);
+        const idx = store.bookmarks.findIndex(b => b.key === n);
+        if (idx >= 0) store.bookmarks.splice(idx, 1);
+        else store.bookmarks.unshift({ key: n, tr: part.nameTr, la: part.nameLatin, sys: part.systemId });
+        persistStore();
+        syncBookmarkButtons(n);
+      }
+      function syncBookmarkButtons(key) {
+        const bm = isBookmarked(key);
+        liveBmBtn.textContent = bm ? 'Saved ★' : 'Bookmark';
+        document.getElementById('im-bm').textContent = bm ? 'Yer İminden Çıkar ★' : 'Yer İmine Kaydet';
+      }
+
+      function openQuickInfo(part) {
+        if (!part) return;
+        currentPart = part;
+        const key = normKey(part.meshName);
+        if (!store.studied.includes(key)) { store.studied.push(key); persistStore(); }
+        const sysInfo = SYS_NAMES[part.systemId] || [part.systemNameTr || 'Anatomi', part.systemNameLatin || ''];
+        const note = buildStudyNote(part.meshName, part.nameTr, part.nameLatin, part.systemId, part.vesselKind);
+
+        let badgesHtml = `<span class="badge">${esc(sysInfo[0])} • ${esc(sysInfo[1])}</span>`;
+        if (note.vesselKind === 'artery') badgesHtml += '<span class="badge artery">Atardamar • Arteria</span>';
+        else if (note.vesselKind === 'vein') badgesHtml += '<span class="badge vein">Toplardamar • Vena</span>';
+        else if (note.vesselKind === 'heart') badgesHtml += '<span class="badge heart">Kalp • Cor</span>';
+        document.getElementById('im-badges').innerHTML = badgesHtml;
+        document.getElementById('im-tr').textContent = part.nameTr;
+        document.getElementById('im-la').textContent = part.nameLatin;
+        document.getElementById('im-fn').textContent = note.fn;
+        document.getElementById('im-summary').textContent = note.summary;
+        document.getElementById('im-origin-lbl').textContent = note.originLabel || 'Köken';
+        document.getElementById('im-origin').textContent = note.origin;
+        document.getElementById('im-ins-lbl').textContent = note.insertionLabel || 'Tutunma / Dallar';
+        document.getElementById('im-ins').textContent = note.insertion;
+        document.getElementById('im-vasc').textContent = note.vascNerve;
+        document.getElementById('im-clinical').textContent = note.clinical;
+
+        const tokens = analyzeLatin(part.nameLatin);
+        const tokWrap = document.getElementById('im-tokens-wrap');
+        const tokList = document.getElementById('im-tokens');
+        if (tokens.length) {
+          tokWrap.style.display = 'block';
+          tokList.innerHTML = tokens.map(t =>
+            `<button type="button" class="token-pill" data-q="${esc(t.token.replace(/\./g, ''))}"><i>${esc(t.token)}</i>= ${esc(t.meaning)}</button>`
+          ).join('');
+          tokList.querySelectorAll('.token-pill').forEach(btn => {
+            btn.onclick = () => { closeModal('info-modal'); openGlossary(btn.dataset.q); };
+          });
+        } else {
+          tokWrap.style.display = 'none';
+        }
+
+        document.getElementById('im-note').value = store.notes[key] || '';
+        document.getElementById('im-note-saved').style.display = 'none';
+        syncBookmarkButtons(key);
+        openModal('info-modal');
+      }
+
+      document.getElementById('im-save-note').onclick = () => {
+        if (!currentPart) return;
+        const key = normKey(currentPart.meshName);
+        const val = document.getElementById('im-note').value.trim();
+        if (val) store.notes[key] = val;
+        else delete store.notes[key];
+        persistStore();
+        const toast = document.getElementById('im-note-saved');
+        toast.style.display = 'inline';
+        setTimeout(() => { toast.style.display = 'none'; }, 1800);
+      };
+      document.getElementById('im-focus').onclick = () => {
+        if (!currentPart) return;
+        closeModal('info-modal');
+        window.focusOnMesh && window.focusOnMesh(currentPart.meshName);
+      };
+      document.getElementById('im-isolate').onclick = () => {
+        if (!currentPart) return;
+        closeModal('info-modal');
+        window.focusOnMesh && window.focusOnMesh(currentPart.meshName);
+        setTimeout(() => window.isolateSelectedMesh && window.isolateSelectedMesh(), 120);
+      };
+      document.getElementById('im-bm').onclick = () => toggleBookmark(currentPart);
+      document.getElementById('im-glossary').onclick = () => { closeModal('info-modal'); openGlossary(''); };
+
+      liveTr.onclick = () => openQuickInfo(currentPart);
+      liveLa.onclick = () => openQuickInfo(currentPart);
+      document.getElementById('live-info-btn').onclick = () => openQuickInfo(currentPart);
+      document.getElementById('live-focus-btn').onclick = () => currentPart && window.focusOnMesh(currentPart.meshName);
+      liveBmBtn.onclick = () => toggleBookmark(currentPart);
+      document.getElementById('live-close').onclick = () => {
+        liveCard.classList.remove('open');
+        window.__clearSelection && window.__clearSelection();
+      };
+
+      // 2. Hook viewer -> UI bridge BEFORE loading viewer_app.js
+      const pendingLayers=new Set();
+      window.FlutterViewer = {
+        postMessage(raw) {
+          try {
+            const msg = typeof raw === 'string' ? JSON.parse(raw) : raw;
+            if (msg.type === 'loadingStart') {
+              pendingLayers.add(msg.systemId);
+              loadingEl.style.display = 'flex';
+              loadingTxt.textContent = window.labScene?'Building 3D view…':'Loading ' + msg.systemId + '…';
+            } else if (msg.type === 'error') {
+              feedback('Could not load ' + msg.systemId + '. Reload to retry.');
+            } else if (msg.type === 'layerLoaded') {
+              pendingLayers.delete(msg.systemId);
+              if(!pendingLayers.size) loadingEl.style.display = 'none';
+            } else if (msg.type === 'part') {
+              if (pinpointQuiz) {
+                handlePinpointPick(msg);
+                return;
+              }
+              currentPart = msg;
+              const n = normKey(msg.meshName);
+              if (!store.studied.includes(n)) { store.studied.push(n); persistStore(); }
+              const note = buildStudyNote(msg.meshName, msg.nameTr, msg.nameLatin, msg.systemId, msg.vesselKind);
+              liveCard.classList.add('open');
+              liveTr.textContent = n.replace(/^./,c=>c.toUpperCase());
+              liveLa.textContent = (msg.nameLatin || '') + '  ⓘ';
+              liveFn.textContent = note.fn;
+              let badgesHtml = `<span class="badge">${esc(msg.systemNameTr || '')} • ${esc(msg.systemNameLatin || '')}</span>`;
+              if (msg.vesselKind === 'artery') badgesHtml += '<span class="badge artery">Atardamar • Arteria</span>';
+              else if (msg.vesselKind === 'vein') badgesHtml += '<span class="badge vein">Toplardamar • Vena</span>';
+              else if (msg.vesselKind === 'heart') badgesHtml += '<span class="badge heart">Kalp • Cor</span>';
+              liveBadges.innerHTML = badgesHtml;
+              syncBookmarkButtons(n);
+              // Doğrudan 3D üzerindeki Latince/Türkçe etikete tıklandıysa hızlı bilgi penceresini aç!
+              if (msg.fromLabel) openQuickInfo(msg);
+            } else if (msg.type === 'deselect') {
+              liveCard.classList.remove('open');
+              currentPart = null;
+            } else if (msg.type === 'dissectionState') {
+              fadeActive = !!msg.faded;
+              document.getElementById('btn-fade').classList.toggle('active', fadeActive);
+              document.getElementById('btn-isolate').classList.toggle('active', !!msg.isolated);
+              document.getElementById('btn-pin').classList.toggle('active', (msg.pinCount || 0) > 0);
+            }
+          } catch (_) {}
+        }
+      };
+
+      window.__VIEWER_CONFIG__={studio:true,lab:window.labScene};
+      const probeCanvas=document.createElement('canvas');
+      const context=probeCanvas.getContext('webgl2') || probeCanvas.getContext('webgl');
+      if(!context){
+        loadingEl.innerText='WebGL unavailable. Enable graphics acceleration to explore in 3D.';
+        return;
+      }
+      // 3. Load Three.js + viewer engine sequentially
+      context.getExtension('WEBGL_lose_context')?.loseContext();
+      const scripts = [
+        assetBase + '/viewer/three.min.js',
+        assetBase + '/viewer/OrbitControls.js',
+        assetBase + '/viewer/GLTFLoader.js',
+        assetBase + '/viewer/draco_decoder.js',
+        assetBase + '/viewer/meshopt_decoder.js',
+        assetBase + '/viewer/viewer_app.js',
+      ];
+      for (const src of scripts) {
+        await new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.onload = resolve;
+          s.onerror = reject;
+          document.body.appendChild(s);
+        });
+      }
+
+      // 4. Configure the 10 unified Z-Anatomy layers
+      const SYSTEMS = [
+        { id: 'skeletal',      label: 'İskelet',      color: '#e6ce9c', file: 'skeletal.glb',      visible: true,  opacity: 1.0 },
+        { id: 'joints',        label: 'Eklemler',     color: '#94a3b8', file: 'joints.glb',        visible: false, opacity: 1.0 },
+        { id: 'muscular',      label: 'Kas',          color: '#e11d48', file: 'muscular.glb',      visible: true, opacity: 1.0 },
+        { id: 'cardiovascular',label: 'Damarlar',     color: '#ef4444', file: 'cardiovascular.glb',visible: false,  opacity: 1.0 },
+        { id: 'lymphatic',     label: 'Lenfatik',     color: '#10b981', file: 'lymphatic.glb',     visible: false, opacity: 1.0 },
+        { id: 'nervous',       label: 'Sinir',        color: '#facc15', file: 'nervous.glb',       visible: false, opacity: 1.0 },
+        { id: 'respiratory',   label: 'Solunum',      color: '#38bdf8', file: 'respiratory.glb',   visible: false, opacity: 1.0 },
+        { id: 'digestive',     label: 'Sindirim',     color: '#f97316', file: 'digestive.glb',     visible: false, opacity: 1.0 },
+        { id: 'urogenital',    label: 'Üriner/Üreme', color: '#8b5cf6', file: 'urogenital.glb',    visible: false, opacity: 1.0 },
+        { id: 'integumentary', label: 'Deri (X-Ray)', color: '#06b6d4', file: 'integumentary.glb', visible: false,  opacity: 0.16, ghost: true },
+      ];
+      const loaded = new Set();
+
+      function ensureLayer(sys, visible) {
+        sys.visible = visible;
+        if(sys.btn){
+          sys.btn.classList.toggle('active',visible);
+          sys.btn.lastElementChild.setAttribute('aria-pressed',visible);
+        }
+        if(window.studio && document.querySelector('#separate.active')) separateSystems(false);
+        if (visible && !loaded.has(sys.id)) {
+          loaded.add(sys.id);
+          window.loadLayerIfNeeded(
+            { systemId: sys.id, visible: true, opacity: sys.opacity, ghost: !!sys.ghost },
+            [assetBase + '/models/systems/' + sys.file]
+          );
+          return true;
+        } else if (loaded.has(sys.id)) {
+          window.toggleSystemLayer(sys.id, visible);
+        }
+        return false;
+      }
+
+      function activateSystemSet(sysIds, keepSkin = true) {
+        let anyNew = false;
+        for (const s of SYSTEMS) {
+          const want = sysIds.includes(s.id) || (keepSkin && s.id === 'integumentary');
+          if (ensureLayer(s, want)) anyNew = true;
+        }
+        return anyNew;
+      }
+
+      const chipsEl = document.getElementById('layer-chips');
+      if(window.labScene){
+        window.labScene.load(SYSTEMS,ensureLayer);
+        return;
+      }
+      setupStudio(SYSTEMS,ensureLayer,chipsEl);
+      setupLibrary(SYSTEMS,ensureLayer,focusResult);
+      if(window.setupAtlasOrgans)setupAtlasOrgans(SYSTEMS,ensureLayer,openQuickInfo);
+      // Dissection toolbar
+      document.getElementById('btn-hide').onclick = () => window.hideSelectedMesh();
+      document.getElementById('btn-isolate').onclick = () => window.isolateSelectedMesh();
+      document.getElementById('btn-fade').onclick = () => window.setFadeOthers(!fadeActive);
+      document.getElementById('btn-pin').onclick = () => window.togglePinSelected();
+      let autoLabelsOn = true;
+      const btnAutoLabels = document.getElementById('btn-autolabels');
+      btnAutoLabels.onclick = () => {
+        autoLabelsOn = !autoLabelsOn;
+        btnAutoLabels.classList.toggle('active', autoLabelsOn);
+        window.setAutoLabels(autoLabelsOn);
+      };
+      document.getElementById('btn-undo').onclick = () => window.undoDissection();
+      document.getElementById('btn-restore').onclick = () => { window.restoreAllMeshes(); window.clearPins(); };
+      document.getElementById('btn-reset').onclick = () => window.resetCamera();
+
+      // Anatomical planes
+      const planesPop = document.getElementById('planes-pop');
+      const btnPlanes = document.getElementById('btn-planes');
+      btnPlanes.onclick = () => {
+        const open = planesPop.classList.toggle('open');
+        btnPlanes.classList.toggle('active', open);
+      };
+      const offsets=document.getElementById('plane-offset');
+      const syncPlanes=()=>{
+        document.querySelectorAll('[data-plane]').forEach(cb=>{
+          window.setAnatomicalPlane(cb.dataset.plane,cb.checked,document.getElementById('plane-clip').checked,Number(cb.slider.value));
+        });
+      };
+      document.querySelectorAll('[data-plane]').forEach(cb=>{
+        cb.slider=offsets.cloneNode();cb.slider.removeAttribute('id');
+        cb.slider.setAttribute('aria-label',cb.dataset.plane+' offset');
+        cb.closest('.plane-row').after(cb.slider);
+        cb.onchange=syncPlanes;cb.slider.oninput=syncPlanes;
+      });
+      offsets.remove();
+      document.getElementById('plane-clip').onchange=syncPlanes;
+
+      // ── PHASE 3: REGIONAL PRESETS & CLINICAL CASES ──
+      const caseBanner = document.getElementById('case-banner');
+      document.getElementById('case-close').onclick = () => {
+        caseBanner.classList.remove('open');
+        window.restoreAllMeshes && window.restoreAllMeshes();
+      };
+
+      function populateRegionsAndCases() {
+        const rg = document.getElementById('regions-grid');
+        rg.innerHTML = STUDY.regions.map(r =>
+          `<button class="region-card" data-reg="${esc(r.id)}"><b>${esc(r.titleTr)}</b><i>${esc(r.titleLatin)}</i><small>${esc(r.subtitleTr)}</small></button>`
+        ).join('');
+        rg.querySelectorAll('[data-reg]').forEach(btn => {
+          btn.onclick = () => {
+            const r = STUDY.regions.find(x => x.id === btn.dataset.reg);
+            if (!r) return;
+            closeModal('cases-modal');
+            caseBanner.classList.remove('open');
+            window.restoreAllMeshes();
+            const needWait = activateSystemSet(r.systems, true);
+            setTimeout(() => window.focusOnMesh(r.focusMesh), needWait ? 1100 : 120);
+          };
+        });
+
+        const cl = document.getElementById('cases-list');
+        cl.innerHTML = STUDY.clinicalCases.map(c =>
+          `<div class="case-item" data-case="${esc(c.id)}">` +
+          `<h4><span>${esc(c.titleTr)}</span><span class="case-spec">${esc(c.specialtyTr)}</span></h4>` +
+          `<div style="font-style:italic;color:var(--accent);font-size:11.5px;margin-bottom:4px;">${esc(c.titleLatin)}</div>` +
+          `<p style="font-size:12px;color:#cbd5e1;">${esc(c.summaryTr)}</p></div>`
+        ).join('');
+        cl.querySelectorAll('[data-case]').forEach(el => {
+          el.onclick = () => {
+            const c = STUDY.clinicalCases.find(x => x.id === el.dataset.case);
+            if (!c) return;
+            closeModal('cases-modal');
+            window.restoreAllMeshes();
+            const needWait = activateSystemSet(c.systems, true);
+            document.getElementById('case-spec').textContent = c.specialtyTr;
+            document.getElementById('case-title').textContent = c.titleTr;
+            document.getElementById('case-mech').textContent = c.mechanismTr + ' • Sınav İpucu: ' + c.examTipTr;
+            const mc = document.getElementById('case-meshes');
+            mc.innerHTML = c.relatedMeshes.map(k => {
+              const t = resolveTerm(k);
+              return `<button class="hud-chip" data-k="${esc(k)}">${esc(t.tr)} (${esc(t.la)}) ⓘ</button>`;
+            }).join('');
+            mc.querySelectorAll('[data-k]').forEach(b => {
+              b.onclick = () => {
+                const t = resolveTerm(b.dataset.k);
+                window.focusOnMesh(b.dataset.k);
+                openQuickInfo({
+                  meshName: b.dataset.k, nameTr: t.tr, nameLatin: t.la,
+                  systemId: t.system, vesselKind: t.system === 'cardiovascular' ? 'artery' : 'none',
+                });
+              };
+            });
+            caseBanner.classList.add('open');
+            setTimeout(() => window.focusClinicalCase(c.relatedMeshes, true), needWait ? 1200 : 160);
+          };
+        });
+      }
+      populateRegionsAndCases();
+      const openCasesModal = () => openModal('cases-modal');
+      document.getElementById('btn-cases').onclick = openCasesModal;
+      document.getElementById('nav-cases').onclick = openCasesModal;
+
+      // ── PHASE 2: 3D PINPOINT QUIZ, MCQ & FLASHCARDS ──
+      const quizHud = document.getElementById('quiz-hud');
+      function updateQuizStatsBar() {
+        const acc = store.totalQuiz ? Math.round((store.correctQuiz / store.totalQuiz) * 100) : 0;
+        document.getElementById('qz-stats-bar').textContent =
+          `Doğruluk: %${acc} (${store.correctQuiz}/${store.totalQuiz}) • En İyi Seri: ${store.bestStreak} • Öğrenilen Kart: ${store.mastered.length}`;
+      }
+
+      function stripSide(s) {
+        return normKey(s).replace(/\b(left|right)\b/g, '').replace(/\s+/g, ' ').trim();
+      }
+      function renderPinpointHud() {
+        if (!pinpointQuiz) return;
+        const t = resolveTerm(pinpointQuiz.target.meshKey);
+        document.getElementById('qhud-score').textContent =
+          `3D Modelde Bul • Skor: ${pinpointQuiz.score}/${pinpointQuiz.attempts}`;
+        document.getElementById('qhud-tr').textContent = t.tr;
+        document.getElementById('qhud-la').textContent = t.la;
+        const hEl = document.getElementById('qhud-hint');
+        hEl.textContent = 'İpucu: ' + pinpointQuiz.target.hintTr;
+        hEl.style.display = 'none';
+        document.getElementById('qhud-fb').textContent = '';
+      }
+      function startPinpointQuiz(sysMode) {
+        let pool = sysMode === 'all'
+          ? [...STUDY.quizBank]
+          : STUDY.quizBank.filter(q => q.systemId === sysMode);
+        if (!pool.length) pool = [...STUDY.quizBank];
+        pool.sort(() => Math.random() - 0.5);
+        pinpointQuiz = { pool, idx: 0, target: pool[0], score: 0, attempts: 0, answered: false };
+        closeModal('quiz-modal');
+        caseBanner.classList.remove('open');
+        liveCard.classList.remove('open');
+        window.restoreAllMeshes();
+        const sysList = sysMode === 'all' ? ['skeletal', 'cardiovascular', 'muscular'] : [sysMode];
+        activateSystemSet(sysList, false);
+        window.setQuizMode(true);
+        window.resetCamera();
+        renderPinpointHud();
+        quizHud.classList.add('open');
+      }
+      function handlePinpointPick(msg) {
+        if (!pinpointQuiz || pinpointQuiz.answered) return;
+        const picked = normKey(msg.meshName);
+        const target = normKey(pinpointQuiz.target.meshKey);
+        const ok = picked === target || (stripSide(picked) && stripSide(picked) === stripSide(target));
+        pinpointQuiz.attempts++;
+        store.totalQuiz++;
+        if (ok) {
+          pinpointQuiz.score++;
+          pinpointQuiz.answered = true;
+          store.correctQuiz++;
+          store.streak++;
+          if (store.streak > store.bestStreak) store.bestStreak = store.streak;
+        } else {
+          store.streak = 0;
+        }
+        window.setSelectionColor && window.setSelectionColor(ok ? 'correct' : 'wrong');
+        persistStore();
+        const fb = document.getElementById('qhud-fb');
+        fb.style.color = ok ? '#2bf5a5' : '#f87171';
+        fb.textContent = ok
+          ? `Doğru! ${msg.nameTr} (${msg.nameLatin})`
+          : `Seçtiğiniz: ${msg.nameTr} — Tekrar deneyin veya "3D’de Göster"e tıklayın.`;
+        document.getElementById('qhud-score').textContent =
+          `3D Modelde Bul • Skor: ${pinpointQuiz.score}/${pinpointQuiz.attempts}`;
+      }
+      document.getElementById('qhud-hint-btn').onclick = () => {
+        const el = document.getElementById('qhud-hint');
+        el.style.display = el.style.display === 'none' ? 'block' : 'none';
+      };
+      document.getElementById('qhud-reveal-btn').onclick = () => {
+        if (!pinpointQuiz) return;
+        pinpointQuiz.answered = true;
+        window.focusOnMesh(pinpointQuiz.target.meshKey, 'correct');
+      };
+      document.getElementById('qhud-next-btn').onclick = () => {
+        if (!pinpointQuiz) return;
+        pinpointQuiz.idx = (pinpointQuiz.idx + 1) % pinpointQuiz.pool.length;
+        pinpointQuiz.target = pinpointQuiz.pool[pinpointQuiz.idx];
+        pinpointQuiz.answered = false;
+        window.__clearSelection && window.__clearSelection();
+        window.resetCamera();
+        renderPinpointHud();
+      };
+      document.getElementById('qhud-close').onclick = () => {
+        pinpointQuiz = null;
+        quizHud.classList.remove('open');
+        window.setQuizMode(false);
+        window.setAutoLabels(autoLabelsOn);
+      };
+      document.querySelectorAll('[data-start-pinpoint]').forEach(btn => {
+        btn.onclick = () => startPinpointQuiz(btn.dataset.startPinpoint);
+      });
+
+      // MCQ tab
+      function renderMcq() {
+        const host = document.getElementById('qtab-mcq');
+        if (!STUDY.quizBank.length) { host.innerHTML = '<p>Soru havuzu yüklenemedi.</p>'; return; }
+        const shuffled = [...STUDY.quizBank].sort(() => Math.random() - 0.5);
+        const q = shuffled[0];
+        const opts = [q, ...shuffled.slice(1, 4)].sort(() => Math.random() - 0.5);
+        const askLatin = Math.random() < 0.5;
+        const qt = resolveTerm(q.meshKey);
+        const qn = buildStudyNote(q.meshKey, qt.tr, qt.la, q.systemId, 'none');
+        let locked = false;
+
+        host.innerHTML =
+          `<div class="info-section accent">` +
+          `<h4>${askLatin ? 'Latince (TA2) Karşılığı Hangisidir?' : 'Türkçe Karşılığı Hangisidir?'} • ${esc(q.difficulty)}</h4>` +
+          `<div style="font-size:19px;font-weight:800;margin:4px 0;${askLatin ? '' : 'font-style:italic;color:var(--accent);'}">${esc(askLatin ? qt.tr : qt.la)}</div>` +
+          `<p style="font-size:12px;color:var(--muted);">İpucu: ${esc(q.hintTr)}</p></div>` +
+          `<div id="mcq-opts">${opts.map((o, i) => {
+            const ot = resolveTerm(o.meshKey);
+            return `<button class="quiz-opt" data-idx="${i}" style="${askLatin ? 'font-style:italic;' : ''}">${esc(askLatin ? ot.la : ot.tr)}</button>`;
+          }).join('')}</div>` +
+          `<div id="mcq-exp" style="display:none;margin-top:10px;"></div>`;
+
+        host.querySelectorAll('.quiz-opt').forEach(btn => {
+          btn.onclick = () => {
+            if (locked) return;
+            locked = true;
+            const chosen = opts[Number(btn.dataset.idx)];
+            const right = chosen.meshKey === q.meshKey;
+            store.totalQuiz++;
+            if (right) {
+              store.correctQuiz++; store.streak++;
+              if (store.streak > store.bestStreak) store.bestStreak = store.streak;
+            } else store.streak = 0;
+            persistStore();
+            updateQuizStatsBar();
+            host.querySelectorAll('.quiz-opt').forEach((b, i) => {
+              if (opts[i].meshKey === q.meshKey) b.classList.add('correct');
+              else if (b === btn) b.classList.add('wrong');
+            });
+            const exp = document.getElementById('mcq-exp');
+            exp.style.display = 'block';
+            exp.innerHTML =
+              `<div class="info-section"><h4>${esc(qt.tr)} — ${esc(qt.la)}</h4><p>${esc(qn.fn)}</p>` +
+              `<div class="live-actions"><button class="btn-sm" id="mcq-info">Detay Penceresi</button><button class="btn-sm primary" id="mcq-next">Sonraki Soru →</button></div></div>`;
+            document.getElementById('mcq-next').onclick = renderMcq;
+            document.getElementById('mcq-info').onclick = () => {
+              closeModal('quiz-modal');
+              openQuickInfo({ meshName: q.meshKey, nameTr: qt.tr, nameLatin: qt.la, systemId: q.systemId, vesselKind: 'none' });
+            };
+          };
+        });
+      }
+
+      // Flashcard tab
+      let fcIdx = 0;
+      let fcFlipped = false;
+      function renderFlashcard() {
+        const host = document.getElementById('qtab-flash');
+        if (!STUDY.quizBank.length) return;
+        const item = STUDY.quizBank[fcIdx];
+        const t = resolveTerm(item.meshKey);
+        const n = buildStudyNote(item.meshKey, t.tr, t.la, item.systemId, 'none');
+        const mastered = store.mastered.includes(normKey(item.meshKey));
+        const sysInfo = SYS_NAMES[item.systemId] || ['Anatomi', ''];
+
+        host.innerHTML =
+          `<div class="hud-row" style="margin-bottom:8px;"><span style="font-size:12px;color:var(--muted);">Kart ${fcIdx + 1} / ${STUDY.quizBank.length}</span>` +
+          `${mastered ? '<span class="badge">Öğrenildi ✓</span>' : ''}</div>` +
+          `<div class="flashcard ${fcFlipped ? 'flipped' : ''}" id="fc-card">` +
+          (fcFlipped
+            ? `<h3 style="font-size:20px;">${esc(t.tr)}</h3><div style="font-style:italic;color:var(--accent);font-size:13.5px;margin-bottom:10px;">${esc(t.la)}</div>` +
+              `<p style="font-size:13px;margin-bottom:8px;"><b>Ne İşe Yarar:</b> ${esc(n.fn)}</p>` +
+              `<p style="font-size:12px;color:#fbbf24;"><b>Klinik İpucu:</b> ${esc(n.clinical)}</p>`
+            : `<span class="badge" style="margin-bottom:14px;">${esc(sysInfo[0])} • ${esc(sysInfo[1])}</span>` +
+              `<div style="font-size:24px;font-style:italic;font-weight:800;color:var(--accent);margin-bottom:10px;">${esc(t.la)}</div>` +
+              `<p style="font-size:12.5px;color:var(--muted);margin-bottom:16px;">${esc(item.hintTr)}</p>` +
+              `<small style="color:#64748b;">Anlamını ve görevini görmek için karta tıkla</small>`) +
+          `</div>` +
+          `<div class="live-actions" style="justify-content:space-between;margin-top:12px;">` +
+          `<button class="btn-sm" id="fc-prev">← Önceki</button>` +
+          `<div style="display:flex;gap:8px;"><button class="btn-sm" id="fc-again">Tekrar Et</button><button class="btn-sm primary" id="fc-done">Öğrendim ✓</button></div>` +
+          `<button class="btn-sm" id="fc-next">Sonraki →</button></div>`;
+
+        document.getElementById('fc-card').onclick = () => { fcFlipped = !fcFlipped; renderFlashcard(); };
+        document.getElementById('fc-prev').onclick = () => { fcIdx = (fcIdx - 1 + STUDY.quizBank.length) % STUDY.quizBank.length; fcFlipped = false; renderFlashcard(); };
+        document.getElementById('fc-next').onclick = () => { fcIdx = (fcIdx + 1) % STUDY.quizBank.length; fcFlipped = false; renderFlashcard(); };
+        document.getElementById('fc-again').onclick = () => {
+          const k = normKey(item.meshKey);
+          store.mastered = store.mastered.filter(x => x !== k);
+          persistStore(); updateQuizStatsBar();
+          fcIdx = (fcIdx + 1) % STUDY.quizBank.length; fcFlipped = false; renderFlashcard();
+        };
+        document.getElementById('fc-done').onclick = () => {
+          const k = normKey(item.meshKey);
+          if (!store.mastered.includes(k)) store.mastered.push(k);
+          persistStore(); updateQuizStatsBar();
+          fcIdx = (fcIdx + 1) % STUDY.quizBank.length; fcFlipped = false; renderFlashcard();
+        };
+      }
+
+      document.querySelectorAll('[data-qtab]').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('[data-qtab]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const tab = btn.dataset.qtab;
+          document.getElementById('qtab-pinpoint').style.display = tab === 'pinpoint' ? 'block' : 'none';
+          document.getElementById('qtab-mcq').style.display = tab === 'mcq' ? 'block' : 'none';
+          document.getElementById('qtab-flash').style.display = tab === 'flash' ? 'block' : 'none';
+          if (tab === 'mcq') renderMcq();
+          if (tab === 'flash') renderFlashcard();
+        };
+      });
+      const openQuizModal = () => { updateQuizStatsBar(); openModal('quiz-modal'); };
+      document.getElementById('btn-quiz').onclick = openQuizModal;
+      document.getElementById('nav-quiz').onclick = openQuizModal;
+
+      // ── PHASE 4: LATIN GLOSSARY & NOTES / BOOKMARKS ──
+      let glCat = 'Tümü';
+      const GL_CATS = ['Tümü', 'Yapı', 'Yön / Konum', 'Hareket / Şekil', 'Bölge'];
+      function renderGlossary() {
+        const q = (document.getElementById('gl-search').value || '').trim().toLowerCase();
+        const items = STUDY.glossaryEntries.filter(e => {
+          if (glCat !== 'Tümü' && e.category !== glCat) return false;
+          if (!q) return true;
+          return e.term.toLowerCase().includes(q) || e.meaning.toLowerCase().includes(q) || e.exLa.toLowerCase().includes(q);
+        });
+        document.getElementById('gl-list').innerHTML = items.map(e =>
+          `<div class="info-section">` +
+          `<div class="hud-row"><b style="font-style:italic;color:var(--accent);font-size:14px;">${esc(e.term)}</b><span class="badge">${esc(e.category)}</span></div>` +
+          `<p style="font-weight:600;margin-top:3px;">${esc(e.meaning)}</p>` +
+          `<small style="color:var(--muted);">Örnek: ${esc(e.exLa)} — ${esc(e.exTr)}</small></div>`
+        ).join('') || '<p style="color:var(--muted);font-size:13px;">Eşleşen Latince terim bulunamadı.</p>';
+      }
+      function openGlossary(initialQ) {
+        document.getElementById('gl-search').value = initialQ || '';
+        glCat = 'Tümü';
+        const catsEl = document.getElementById('gl-cats');
+        catsEl.innerHTML = GL_CATS.map(c =>
+          `<button class="mtab ${c === glCat ? 'active' : ''}" data-gcat="${esc(c)}">${esc(c)}</button>`
+        ).join('');
+        catsEl.querySelectorAll('[data-gcat]').forEach(b => {
+          b.onclick = () => {
+            glCat = b.dataset.gcat;
+            catsEl.querySelectorAll('[data-gcat]').forEach(x => x.classList.toggle('active', x === b));
+            renderGlossary();
+          };
+        });
+        renderGlossary();
+        openModal('glossary-modal');
+      }
+      document.getElementById('gl-search').oninput = renderGlossary;
+      document.getElementById('btn-glossary').onclick = () => openGlossary('');
+      document.getElementById('nav-glossary').onclick = () => openGlossary('');
+
+      function openNotesModal() {
+        const acc = store.totalQuiz ? Math.round((store.correctQuiz / store.totalQuiz) * 100) : 0;
+        document.getElementById('notes-stats').innerHTML =
+          `<div class="stat"><strong>${store.studied.length}</strong><span>İncelenen 3D Yapı</span></div>` +
+          `<div class="stat"><strong>%${acc}</strong><span>Sınav (${store.correctQuiz}/${store.totalQuiz})</span></div>` +
+          `<div class="stat"><strong>${store.bestStreak}</strong><span>En İyi Seri</span></div>` +
+          `<div class="stat"><strong>${store.mastered.length}</strong><span>Öğrenilen Kart</span></div>`;
+
+        const bmEl = document.getElementById('bm-list');
+        bmEl.innerHTML = store.bookmarks.length
+          ? store.bookmarks.map(b =>
+              `<div class="case-item" data-bm="${esc(b.key)}" data-sys="${esc(b.sys)}">` +
+              `<h4><span>${esc(b.tr)}</span><span class="badge">${esc(b.la)}</span></h4></div>`
+            ).join('')
+          : '<p style="font-size:12.5px;color:var(--muted);">Henüz yer imi eklemediniz. Herhangi bir yapının bilgi penceresinden ekleyebilirsiniz.</p>';
+        bmEl.querySelectorAll('[data-bm]').forEach(el => {
+          el.onclick = () => {
+            const b = store.bookmarks.find(x => x.key === el.dataset.bm);
+            closeModal('notes-modal');
+            const sysObj = SYSTEMS.find(s => s.id === el.dataset.sys);
+            const wait = sysObj && !sysObj.visible ? ensureLayer(sysObj, true) : false;
+            setTimeout(() => window.focusOnMesh(el.dataset.bm), wait ? 900 : 100);
+            if (b) openQuickInfo({ meshName: b.key, nameTr: b.tr, nameLatin: b.la, systemId: b.sys, vesselKind: 'none' });
+          };
+        });
+
+        const nKeys = Object.keys(store.notes);
+        const snEl = document.getElementById('saved-notes-list');
+        snEl.innerHTML = nKeys.length
+          ? nKeys.map(k => {
+              const t = resolveTerm(k);
+              return `<div class="case-item" data-nk="${esc(k)}"><h4><span>${esc(t.tr)}</span><i style="color:var(--accent);font-size:11.5px;">${esc(t.la)}</i></h4><p style="font-size:12.5px;color:#cbd5e1;margin-top:4px;">${esc(store.notes[k])}</p></div>`;
+            }).join('')
+          : '<p style="font-size:12.5px;color:var(--muted);">Henüz kişisel çalışma notunuz yok.</p>';
+        snEl.querySelectorAll('[data-nk]').forEach(el => {
+          el.onclick = () => {
+            const t = resolveTerm(el.dataset.nk);
+            closeModal('notes-modal');
+            openQuickInfo({ meshName: el.dataset.nk, nameTr: t.tr, nameLatin: t.la, systemId: t.system, vesselKind: 'none' });
+          };
+        });
+        openModal('notes-modal');
+      }
+      document.getElementById('btn-notes').onclick = openNotesModal;
+      document.getElementById('nav-notes').onclick = openNotesModal;
+
+      // Live Turkish + Latin search across all 2,903 structures (with instant info button!)
+      const searchInput = document.getElementById('search-input');
+      const searchRes = document.getElementById('search-results');
+      let searchVersion=0;
+      function focusResult(key){
+        const version=++searchVersion;
+        const t=window.__TERMS__[key];
+        const start=performance.now();
+        function tryFocus(){
+          if(version!==searchVersion)return;
+          if(window.focusOnMesh(key)){
+            window.FlutterViewer.postMessage({type:'part',meshName:key,nameTr:key,nameLatin:t.la,systemId:t.system,systemNameTr:t.system});
+          } else if(performance.now()-start<30000)setTimeout(tryFocus,150);
+          else feedback("Could not focus this structure");
+        }
+        tryFocus();
+      }
+      searchInput.oninput = () => {
+        const q = searchInput.value.trim().toLowerCase();
+        if (q.length < 2) { searchRes.style.display = 'none'; return; }
+        const hits = [];
+        for (const key of termKeys) {
+          const t = window.__TERMS__[key];
+          if (t.tr.toLowerCase().includes(q) || t.la.toLowerCase().includes(q) || key.includes(q) || (q.length>=4 && key.split(' ').some(w=>nearWord(w,q)))) {
+            hits.push({ key, ...t });
+
+          }
+        }
+        hits.sort((a,b)=>Number(b.key===q)-Number(a.key===q)||Number(b.key.includes(q))-Number(a.key.includes(q))||a.key.length-b.key.length);
+        hits.splice(30);
+        if (!hits.length) {
+          searchRes.innerHTML = '<div class="search-item">No structures found</div>';
+        } else {
+          searchRes.innerHTML = hits.map(h =>
+            `<div class="search-item" data-key="${esc(h.key)}" data-sys="${esc(h.system)}">` +
+            `<div><b>${esc(h.key)}</b><i>${esc(h.la)}</i></div>` +
+            `<button type="button" class="search-info-btn" title="Özellik & Görev Penceresini Aç">ⓘ</button></div>`
+          ).join('');
+          searchRes.querySelectorAll('.search-item').forEach(el => {
+            const infoBtn = el.querySelector('.search-info-btn');
+            if (infoBtn) {
+              infoBtn.onclick = (ev) => {
+                ev.stopPropagation();
+                const t = window.__TERMS__[el.dataset.key];
+                openQuickInfo({
+                  meshName: el.dataset.key, nameTr: t.tr, nameLatin: t.la,
+                  systemId: t.system, vesselKind: t.system === 'cardiovascular' ? 'artery' : 'none',
+                });
+              };
+            }
+            el.onclick = () => {
+              const sysObj = SYSTEMS.find(s => s.id === el.dataset.sys);
+              if (sysObj && !sysObj.visible) {
+                ensureLayer(sysObj, true);
+                focusResult(el.dataset.key);
+              } else {
+                focusResult(el.dataset.key);
+              }
+              searchRes.style.display = 'none';
+            };
+          });
+        }
+        const organGroups=['Brain','Heart','Lungs','Liver','Kidneys','Stomach','Intestines','Pancreas','Thyroid','Bladder','Prostate'];
+        const organ=organGroups.find(n=>n.toLowerCase().startsWith(q)||q.length>3&&nearWord(n.toLowerCase(),q));
+        if(organ){
+          const link=document.createElement(window.atlasOrgans?'button':'a');
+          link.className='search-item';
+          if(window.atlasOrgans){
+            link.type='button';
+            link.textContent='Analyse '+organ+' in Atlas →';
+            link.onclick=()=>{window.atlasOrgans.open(organ);searchRes.style.display='none'};
+          }else{
+            link.href='?organ='+encodeURIComponent(organ);
+            link.textContent='Explore '+organ+' in 3D →';
+          }
+          if(!hits.length)searchRes.replaceChildren();
+          searchRes.prepend(link);
+        }
+        const system=Array.from(document.querySelectorAll('#library select option')).find(o=>o.value.toLowerCase().startsWith(q));
+        if(system){
+          const link=document.createElement('button');
+          link.className='search-item';link.textContent='Browse '+system.value;
+          link.onclick=()=>{
+            document.body.classList.remove('collapsed');
+            $('#library').open=true;
+            $('#library select').value=system.value;
+            $('#library select').onchange();searchRes.style.display='none';
+          };
+          if(!hits.length&&!organ)searchRes.replaceChildren();
+          searchRes.prepend(link);
+        }
+        searchRes.style.display = 'block';
+      };
+    })();
+  </script>
+</body>
+</html>

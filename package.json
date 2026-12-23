@@ -1,0 +1,10 @@
+{
+  "name":"human-anatomy-explorer",
+  "private":true,
+  "version":"1.0.0",
+  "scripts":{
+    "build":"node tool/check-site.mjs && npm test",
+    "test":"node tool/test_lab_report.cjs",
+    "start":"node tool/serve.mjs"
+  }
+}
